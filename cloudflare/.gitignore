@@ -1,0 +1,6 @@
+# 개인·로컬 설정 (커밋 금지)
+wrangler.toml
+.dev.vars
+.dev.vars.*
+.wrangler/
+node_modules/
