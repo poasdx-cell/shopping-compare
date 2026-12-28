@@ -4,7 +4,7 @@ date: 2026-12-28
 product_id: drg-red-blemish-70
 category: 뷰티/수분크림
 status: 초안
-authors: 피클(가격 데이터) × 클로드(문안) × 코덱스(웹페이지)
+authors: 피클(가격 데이터·문안) × 코덱스(웹페이지·자동화)
 site: https://poasdx-cell.github.io/shopping-compare/
 ---
 
@@ -95,7 +95,7 @@ site: https://poasdx-cell.github.io/shopping-compare/
 
 **[제품 소개]**
 
-[제품 특징·사용감 2~3줄: 클로드 작성]
+[제품 특징·사용감 2~3줄: 피클·코덱스 작성]
 
 **[구매 전 체크]**
 

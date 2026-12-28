@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="올리브영·토스쇼핑·네이버쇼핑·쿠팡의 플랫폼별 상품 가격을 탭으로 나누어 안내하는 페이지입니다.">
-  <meta name="theme-color" content="#16a085">
-  <title>플랫폼별 상품 가격 안내 · 올리브영 / 토스쇼핑 / 네이버쇼핑 / 쿠팡</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316a085'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E₩%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=4">
+  <meta name="description" content="쿠팡·올리브영·토스쇼핑·네이버쇼핑 상품과 가격, 3개월 가격 추이를 플랫폼별 탭으로 모아 보는 쇼핑 큐레이션 페이지입니다.">
+  <meta name="theme-color" content="#e5432f">
+  <title>뚝뚝 쇼핑 · 플랫폼별 상품·가격 모아보기</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e5432f'/%3E%3Cpath d='M20 24h24l-2.4 22a4 4 0 0 1-4 3.6H26.4a4 4 0 0 1-4-3.6L20 24Z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M25 24a7 7 0 0 1 14 0' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/styles.css?v=1">
 </head>
-<body>
+<body data-platform="coupang">
   <a class="skip-link" href="#main">본문으로 바로가기</a>
 
-  <!-- 상단: 선택한 플랫폼의 제휴 대가성 문구 (스크립트가 탭에 맞춰 바꿈 · 기본 탭 쿠팡) -->
+  <!-- 상단: 선택한 플랫폼의 제휴 대가성 문구 (기본 탭 쿠팡 · 스크립트가 탭에 맞춰 바꿈) -->
   <div class="disclosure disclosure--top" role="note" aria-label="제휴 대가성 안내">
     <div class="container disclosure__inner">
       <span class="disclosure__badge">AD</span>
@@ -22,11 +22,13 @@
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="./" aria-label="플랫폼별 상품 가격 안내 홈">
-        <span class="brand__mark" aria-hidden="true">₩</span>
+      <a class="brand" href="./" aria-label="뚝뚝 쇼핑 홈">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.1 11.2a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+        </span>
         <span class="brand__text">
-          <strong>플랫폼별 상품 가격 안내</strong>
-          <small>올리브영 · 토스쇼핑 · 네이버쇼핑 · 쿠팡</small>
+          <strong>뚝뚝 쇼핑</strong>
+          <small>쿠팡 · 올리브영 · 토스쇼핑 · 네이버쇼핑</small>
         </span>
       </a>
       <span class="updated" id="updated-at" aria-live="polite"></span>
@@ -35,53 +37,70 @@
 
   <main id="main" class="container">
     <section class="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title">플랫폼별로 <span class="hero__hl">추천 상품과 가격</span>만<br class="br-mobile"> 모아봤어요</h1>
-      <p class="hero__lead">보고 싶은 플랫폼 탭을 고르면, 그 플랫폼의 상품과 가격만 따로 보여드려요.</p>
+      <h1 id="hero-title">오늘 살 것 고민될 땐,<br class="br-mobile"> 플랫폼별 <span class="hero__hl">상품과 가격</span> 한눈에</h1>
+      <p class="hero__lead">보고 싶은 플랫폼 탭을 고르면 그 플랫폼의 상품만 빠르게 모아 보여드려요. 최근 3개월 가격 흐름도 함께 확인하세요.</p>
       <ul class="hero__chips" aria-label="핵심 안내">
-        <li>실시간 가격 아님 · 확인일 표시</li>
+        <li id="total-count">전체 상품 불러오는 중…</li>
         <li>플랫폼별 탭으로 보기</li>
-        <li>제휴 링크는 준비 중 표시</li>
+        <li>3개월 가격 추이 그래프</li>
       </ul>
     </section>
 
-    <section class="controls" aria-label="상품 검색 및 카테고리 필터">
-      <div class="search">
-        <label class="sr-only" for="search-input">상품 검색</label>
-        <svg class="search__icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="search-input" type="search" placeholder="상품명·브랜드 검색 (예: 닥터지, 수딩크림)" autocomplete="off" enterkeyhint="search">
+    <section class="toolbar" aria-label="플랫폼 선택과 검색">
+      <div class="platform-tabs" id="platform-tabs" role="tablist" aria-label="플랫폼 선택"></div>
+
+      <div class="controls">
+        <div class="search">
+          <label class="sr-only" for="search-input">상품 검색</label>
+          <svg class="search__icon" aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search-input" type="search" placeholder="상품명 검색 (예: 마스크팩, 생수, 수딩크림)" autocomplete="off" enterkeyhint="search">
+        </div>
+        <div class="sort">
+          <label class="sr-only" for="sort-select">정렬</label>
+          <select id="sort-select">
+            <option value="default">기본 순서</option>
+            <option value="price_asc">낮은 가격순</option>
+            <option value="discount_desc">높은 할인율순</option>
+            <option value="reviews_desc">리뷰 많은순</option>
+          </select>
+        </div>
       </div>
-      <div class="category-chips" id="category-chips" role="group" aria-label="카테고리"></div>
+
+      <div class="category-row">
+        <span class="category-row__label">카테고리</span>
+        <div class="category-chips" id="category-chips" role="group" aria-label="카테고리 필터"></div>
+      </div>
     </section>
 
     <section class="platform" aria-labelledby="platform-title">
-      <div class="platform-tabs" id="platform-tabs" role="tablist" aria-label="플랫폼 선택"></div>
-
       <div class="platform-panel" id="platform-panel" role="tabpanel" aria-labelledby="tab-coupang">
         <div class="platform-panel__head">
           <div class="section-head">
             <h2 id="platform-title">쿠팡 상품</h2>
             <span class="section-head__count" id="result-count" aria-live="polite"></span>
           </div>
-          <!-- 각 탭 상단: 해당 플랫폼 전용 대가성 문구만 단독 표시 -->
+          <!-- 각 탭 상단: 선택한 플랫폼 전용 대가성 문구만 단독 표시 -->
           <div class="disclosure disclosure--tab" role="note" aria-label="제휴 대가성 안내">
             <span class="disclosure__badge">AD</span>
             <p id="disclosure-tab">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
           </div>
         </div>
 
-        <div id="product-list" class="product-list">
-          <p class="state state--loading" id="loading-state">상품 정보를 불러오는 중…</p>
+        <div id="product-list" class="product-grid" aria-live="polite">
+          <p class="state state--loading">상품 정보를 불러오는 중…</p>
         </div>
+
+        <div class="pagination" id="pagination"></div>
       </div>
     </section>
 
     <section class="guide" aria-labelledby="guide-title">
       <h2 id="guide-title">이렇게 읽으면 돼요</h2>
       <ol class="guide__list">
-        <li><strong>가격</strong>은 배송비 제외 판매가예요. <em>무료배송</em> 여부는 배송 칸에서 확인하세요.</li>
-        <li><strong>가격 확인 중</strong>은 아직 당일 가격을 확인하지 않은 상태예요. 확인되는 대로 갱신합니다.</li>
-        <li><strong>제휴 링크 준비 중</strong> 버튼은 제휴 링크가 아직 발급되지 않아 누를 수 없는 상태예요.</li>
-        <li>결제 직전에는 쿠폰·기획세트·적립까지 포함한 <strong>최종 결제 금액</strong>을 꼭 다시 확인하세요.</li>
+        <li><strong>가격</strong>은 수집 시점의 판매가예요. 쿠폰·배송비·옵션에 따라 결제 금액이 달라질 수 있어요.</li>
+        <li><strong>평점·리뷰 수</strong>는 해당 플랫폼에 표시된 값을 수집한 시점 기준으로 보여드려요.</li>
+        <li><strong>3개월 가격 추이</strong>는 카드의 미니 그래프를 누르면 최고가·최저가·현재가를 큰 그래프로 볼 수 있어요.</li>
+        <li><strong>보러가기</strong>는 제휴 링크로 연결되며, 구매 시 일정 수수료를 제공받을 수 있어요.</li>
       </ol>
     </section>
   </main>
@@ -91,19 +110,32 @@
     <div class="container">
       <div class="disclosure disclosure--bottom" role="note" aria-label="제휴 대가성 안내">
         <span class="disclosure__badge">AD</span>
-        <p id="disclosure-bottom">
-          이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
-        </p>
+        <p id="disclosure-bottom">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
       </div>
       <p class="site-footer__notice" id="price-notice">가격·재고·쿠폰은 실시간으로 달라질 수 있습니다. 결제 직전에 최종 가격을 확인하세요.</p>
-      <p class="site-footer__meta">데이터 원본: <code>data/products.json</code> · <span id="footer-updated"></span> · 정적 사이트(GitHub Pages / Cloudflare Pages / Netlify 호환)</p>
+      <p class="site-footer__meta">데이터 원본: <code>data/meta.json</code> · <span id="footer-updated"></span> · 정적 사이트(GitHub Pages / Cloudflare Pages / Netlify 호환)</p>
     </div>
   </footer>
 
+  <!-- 3개월 가격 추이 모달 -->
+  <div class="modal" id="chart-modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="chart-title">
+      <button class="modal__close" type="button" aria-label="닫기" data-close>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="modal__eyebrow" id="chart-platform"></p>
+      <h2 class="modal__title" id="chart-title"></h2>
+      <div class="chart-stats" id="chart-stats"></div>
+      <div class="chart-box" id="chart-box"></div>
+      <p class="chart-note" id="chart-note"></p>
+    </div>
+  </div>
+
   <noscript>
-    <div class="noscript">이 페이지는 JavaScript로 플랫폼별 상품 가격을 그립니다. 브라우저에서 JavaScript를 켜 주시거나 <code>data/products.json</code>을 직접 확인하세요.</div>
+    <div class="noscript">이 페이지는 JavaScript로 플랫폼별 상품과 가격을 그립니다. 브라우저에서 JavaScript를 켜 주세요.</div>
   </noscript>
 
-  <script src="assets/js/app.js?v=4" defer></script>
+  <script src="assets/js/app.js?v=1" defer></script>
 </body>
 </html>
