@@ -1,0 +1,21 @@
+# 뚝뚝 쇼핑 · ddukdduk-partner D1 읽기 전용 Worker 설정
+# 배포: 이 폴더(cloudflare/partner-reader)에서 `npx wrangler deploy`
+# 자세한 안내는 같은 폴더의 DEPLOY.md 참고.
+
+name = "ddukdduk-shopping-read"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# 기존 ddukdduk-partner D1 (읽기 전용 SELECT 만 사용, 스키마 변경 없음)
+[[d1_databases]]
+binding = "DB"
+database_name = "ddukdduk-partner"
+database_id = "101b0fa4-8fbc-4e42-9eff-6ccb7a624ecb"
+
+[vars]
+# 허용 Origin 을 바꾸려면 주석을 풀고 쉼표(,)로 구분해 적으세요. ('*' 와일드카드 가능)
+# 비워 두면 기본 허용 목록:
+#   https://poasdx-cell.github.io, https://shopping-compare.pages.dev,
+#   https://*.shopping-compare.pages.dev, http://localhost:8787, http://localhost:8788
+# ALLOWED_ORIGINS = "https://poasdx-cell.github.io,https://shopping-compare.pages.dev"

@@ -1,0 +1,11 @@
+# 이 Worker 는 wrangler.toml 을 저장소에 함께 둡니다(배포용).
+# 상위 cloudflare/.gitignore 의 `wrangler.toml` 규칙을 여기서 되돌립니다.
+!wrangler.toml
+!worker.js
+!DEPLOY.md
+
+# 로컬 전용
+.dev.vars
+.dev.vars.*
+.wrangler/
+node_modules/
