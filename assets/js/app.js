@@ -10,6 +10,8 @@
   "use strict";
 
   var PAGE_SIZE = 24;
+  /* 첫 화면 상단 카드 이미지는 바로 불러오고(eager + high), 나머지는 lazy */
+  var EAGER_IMAGE_COUNT = 6;
   var ALL_CATEGORY = "__all__";
   var DEFAULT_PLATFORM = "coupang";
   var PRICE_FROM_LABEL = { todaydeal: "오늘의딜", jirum: "지름" };
@@ -56,6 +58,8 @@
     chartStats: document.getElementById("chart-stats"),
     chartBox: document.getElementById("chart-box"),
     chartNote: document.getElementById("chart-note"),
+    chartCta: document.getElementById("chart-cta"),
+    chartCtaNote: document.getElementById("chart-cta-note"),
     themeColor: document.querySelector('meta[name="theme-color"]')
   };
 
@@ -406,34 +410,39 @@
     var visible = filtered.slice(0, state.limit);
 
     if (resetLimit) {
-      els.list.innerHTML = visible.map(function (p) { return cardHtml(p, platform); }).join("");
+      els.list.innerHTML = visible.map(function (p, i) { return cardHtml(p, platform, i); }).join("");
     } else {
       var next = filtered.slice(prevVisible, state.limit);
       if (next.length) {
-        els.list.insertAdjacentHTML("beforeend", next.map(function (p) { return cardHtml(p, platform); }).join(""));
+        els.list.insertAdjacentHTML("beforeend", next.map(function (p) { return cardHtml(p, platform, -1); }).join(""));
       }
     }
     renderPagination(visible.length, filtered.length);
   }
 
   /* ---------- 상품 카드 ---------- */
-  function cardHtml(product, platform) {
+  function cardHtml(product, platform, index) {
     var name = product.name || "";
     var pct = discountPct(product);
     var origPrice = isNum(product.originalPrice) ? product.originalPrice : null;
     var hasOrig = origPrice !== null && isNum(product.price) && origPrice > product.price;
     var imgOk = isSafeHttpUrl(product.imageUrl);
-    var hist = validHistory(product);
+    var eager = typeof index === "number" && index >= 0 && index < EAGER_IMAGE_COUNT;
+    var imgLoadAttrs = eager
+      ? ' loading="eager" fetchpriority="high" decoding="async"'
+      : ' loading="lazy" decoding="async"';
+    var chartId = esc(product.id);
 
-    /* 이미지 / 플레이스홀더 */
+    /* 이미지 / 플레이스홀더 — 사진을 누르면 가격 추이 모달이 열린다 */
     var mediaHtml =
-      '<div class="card__media' + (imgOk ? "" : " is-fallback") + '">' +
+      '<button type="button" class="card__media' + (imgOk ? "" : " is-fallback") + '" data-chart="' + chartId + '" ' +
+        'aria-label="' + esc(name) + ' 가격 추이 보기">' +
         (imgOk
-          ? '<img class="card__img" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + esc(product.imageUrl.trim()) + '" alt="' + esc(name) + '">'
+          ? '<img class="card__img"' + imgLoadAttrs + ' referrerpolicy="no-referrer" src="' + esc(product.imageUrl.trim()) + '" alt="' + esc(name) + '">'
           : "") +
-        '<div class="card__thumb-fallback" aria-hidden="true">' + BAG_SVG + "<span>" + esc(platform.name) + "</span></div>" +
+        '<span class="card__thumb-fallback" aria-hidden="true">' + BAG_SVG + "<span>" + esc(platform.name) + "</span></span>" +
         badgesHtml(product, pct) +
-      "</div>";
+      "</button>";
 
     /* 평점 · 리뷰 · 카테고리 */
     var ratingHtml = "";
@@ -457,40 +466,19 @@
     }
     priceHtml += '<strong class="card__now">' + (isNum(product.price) ? esc(formatWon(product.price)) : "가격 확인 중") + "</strong></div>";
 
-    /* 가격 추이 */
-    var sparkHtml;
-    if (hist.length >= 2) {
-      sparkHtml =
-        '<button type="button" class="spark" data-chart="' + esc(product.id) + '" ' +
-          'aria-label="' + esc(name) + " 최근 3개월 가격 추이 크게 보기" + '">' +
-          sparkSvg(hist) +
-          '<span class="spark__meta"><span>3개월 가격 추이</span><span class="spark__more">크게 보기 ›</span></span>' +
-        "</button>";
-    } else {
-      var dayNo = hist.length;
-      var waitText = dayNo <= 0 ? "가격 기록 준비 중" : "가격 기록 쌓는 중 (" + dayNo + "일차)";
-      sparkHtml = '<div class="spark spark--pending"><span>' + esc(waitText) + "</span></div>";
-    }
-
-    /* 제휴 링크 */
-    var linkHtml;
-    if (isSafeHttpUrl(product.url)) {
-      linkHtml =
-        '<a class="card__link" href="' + esc(product.url.trim()) + '" target="_blank" rel="sponsored nofollow noopener" ' +
-          'aria-label="' + esc(name) + " " + esc(platform.name) + '에서 보러가기 (새 창)">보러가기 <span aria-hidden="true">↗</span></a>';
-    } else {
-      linkHtml = '<span class="card__link card__link--disabled" aria-disabled="true">링크 준비 중</span>';
-    }
+    /* 연결하기 — 누르면 가격 추이 모달(그래프 + 구매처 이동 버튼)이 열린다 */
+    var connectHtml =
+      '<button type="button" class="card__connect" data-chart="' + chartId + '" ' +
+        'aria-label="' + esc(name) + ' 가격 추이 보고 구매처로 연결하기">연결하기 <span aria-hidden="true">↗</span></button>';
 
     return (
-      '<article class="card" data-id="' + esc(product.id) + '">' +
+      '<article class="card" data-id="' + chartId + '">' +
         mediaHtml +
         '<div class="card__body">' +
-          '<h3 class="card__name" title="' + esc(name) + '">' + esc(name) + "</h3>" +
+          '<h3 class="card__name"><button type="button" class="card__name-btn" data-chart="' + chartId + '" title="' + esc(name) + '">' + esc(name) + "</button></h3>" +
           metaHtml +
           priceHtml +
-          sparkHtml +
-          '<div class="card__foot">' + linkHtml + "</div>" +
+          '<div class="card__foot">' + connectHtml + "</div>" +
         "</div>" +
       "</article>"
     );
@@ -503,37 +491,7 @@
     if (product.priceFrom && PRICE_FROM_LABEL[product.priceFrom]) {
       out += '<span class="badge">' + esc(PRICE_FROM_LABEL[product.priceFrom]) + "</span>";
     }
-    return out ? '<div class="card__badges">' + out + "</div>" : "";
-  }
-
-  function sparkSvg(hist) {
-    var W = 120, H = 36, pad = 3;
-    var prices = hist.map(function (h) { return h[1]; });
-    var min = Math.min.apply(null, prices);
-    var max = Math.max.apply(null, prices);
-    var t0 = hist[0][2];
-    var t1 = hist[hist.length - 1][2];
-    var span = t1 - t0 || 1;
-    var range = max - min;
-
-    var pts = hist.map(function (h) {
-      var x = pad + ((h[2] - t0) / span) * (W - 2 * pad);
-      var y = range === 0 ? H / 2 : pad + ((max - h[1]) / range) * (H - 2 * pad);
-      return [x, y];
-    });
-
-    var d = pts.map(function (p, i) {
-      return (i === 0 ? "M" : "L") + p[0].toFixed(1) + " " + p[1].toFixed(1);
-    }).join(" ");
-    var last = pts[pts.length - 1];
-    var area = d + " L " + last[0].toFixed(1) + " " + (H - pad) + " L " + pts[0][0].toFixed(1) + " " + (H - pad) + " Z";
-
-    return (
-      '<svg class="spark__svg" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true">' +
-        '<path class="spark__area" d="' + area + '"/>' +
-        '<path class="spark__line" d="' + d + '" vector-effect="non-scaling-stroke"/>' +
-      "</svg>"
-    );
+    return out ? '<span class="card__badges">' + out + "</span>" : "";
   }
 
   /* ---------- 더보기 ---------- */
@@ -552,41 +510,99 @@
     }
   }
 
-  /* ---------- 3개월 가격 추이 모달 ---------- */
+  /* ---------- 3개월 가격 추이 모달 (그래프 + 구매처 연결 버튼) ---------- */
   function openChart(productId) {
     var product = state.byId[productId];
     if (!product || !els.modal) return;
     var hist = validHistory(product);
-    if (hist.length < 2) return;
+    if (!hist.length) return;
 
     var platform = currentPlatform();
     var current = isNum(product.price) ? product.price : hist[hist.length - 1][1];
-    var maxEntry = hist[0], minEntry = hist[0];
-    for (var i = 1; i < hist.length; i++) {
-      if (hist[i][1] > maxEntry[1]) maxEntry = hist[i];
-      if (hist[i][1] < minEntry[1]) minEntry = hist[i];
-    }
-    var lastEntry = hist[hist.length - 1];
+    var single = hist.length < 2;
 
-    els.chartPlatform.textContent = platform.name + " · 최근 3개월 가격 추이";
+    els.chartPlatform.textContent = platform.name + (single ? " · 가격 추이" : " · 최근 3개월 가격 추이");
     els.chartTitle.textContent = product.name || "";
 
-    els.chartStats.innerHTML =
-      '<div class="stat"><span class="stat__label">3개월 최고가</span><strong>' + esc(formatWon(maxEntry[1])) + "</strong><small>" + esc(formatFullDate(maxEntry[0])) + "</small></div>" +
-      '<div class="stat"><span class="stat__label">3개월 최저가</span><strong>' + esc(formatWon(minEntry[1])) + "</strong><small>" + esc(formatFullDate(minEntry[0])) + "</small></div>" +
-      '<div class="stat stat--current"><span class="stat__label">현재가</span><strong>' + esc(formatWon(current)) + "</strong><small>" + esc(formatFullDate(lastEntry[0])) + " 기준</small></div>";
+    if (single) {
+      var firstDate = formatFullDate(hist[0][0]);
+      els.chartStats.className = "chart-stats chart-stats--single";
+      els.chartStats.innerHTML =
+        '<div class="stat stat--current"><span class="stat__label">현재가</span><strong>' + esc(formatWon(current)) + "</strong><small>" + esc(firstDate) + " 기준</small></div>";
+      els.chartBox.innerHTML = singlePointSvg(hist[0], current);
+      els.chartNote.textContent =
+        "가격 기록 1일차 · " + firstDate + " 첫 기록 · 다음 수집부터 가격 흐름이 이어져요. 수집 시점 가격 기준이라 실제 결제 금액과 다를 수 있어요.";
+    } else {
+      var maxEntry = hist[0], minEntry = hist[0];
+      for (var i = 1; i < hist.length; i++) {
+        if (hist[i][1] > maxEntry[1]) maxEntry = hist[i];
+        if (hist[i][1] < minEntry[1]) minEntry = hist[i];
+      }
+      var lastEntry = hist[hist.length - 1];
 
-    els.chartBox.innerHTML = chartSvg(hist, current);
+      els.chartStats.className = "chart-stats";
+      els.chartStats.innerHTML =
+        '<div class="stat"><span class="stat__label">3개월 최고가</span><strong>' + esc(formatWon(maxEntry[1])) + "</strong><small>" + esc(formatFullDate(maxEntry[0])) + "</small></div>" +
+        '<div class="stat"><span class="stat__label">3개월 최저가</span><strong>' + esc(formatWon(minEntry[1])) + "</strong><small>" + esc(formatFullDate(minEntry[0])) + "</small></div>" +
+        '<div class="stat stat--current"><span class="stat__label">현재가</span><strong>' + esc(formatWon(current)) + "</strong><small>" + esc(formatFullDate(lastEntry[0])) + " 기준</small></div>";
 
-    els.chartNote.textContent =
-      "총 " + hist.length + "일 기록 · " + formatFullDate(hist[0][0]) + " ~ " + formatFullDate(lastEntry[0]) +
-      " · 수집 시점 가격 기준이라 실제 결제 금액과 다를 수 있어요.";
+      els.chartBox.innerHTML = chartSvg(hist, current);
+
+      els.chartNote.textContent =
+        "총 " + hist.length + "일 기록 · " + formatFullDate(hist[0][0]) + " ~ " + formatFullDate(lastEntry[0]) +
+        " · 수집 시점 가격 기준이라 실제 결제 금액과 다를 수 있어요.";
+    }
+
+    updateChartCta(product, platform);
 
     state.lastFocus = document.activeElement;
     els.modal.hidden = false;
     document.body.classList.add("modal-open");
     var closeBtn = els.modal.querySelector(".modal__close");
     if (closeBtn) closeBtn.focus();
+  }
+
+  /* 모달 하단 CTA — 해당 상품의 실제 제휴/파트너스 주소로 새 창 연결 */
+  function updateChartCta(product, platform) {
+    if (!els.chartCta) return;
+    if (isSafeHttpUrl(product.url)) {
+      els.chartCta.setAttribute("href", product.url.trim());
+      els.chartCta.setAttribute("target", "_blank");
+      els.chartCta.setAttribute("rel", "sponsored nofollow noopener");
+      els.chartCta.removeAttribute("aria-disabled");
+      els.chartCta.innerHTML =
+        esc(platform.name) + '에서 보기 <span aria-hidden="true">↗</span>' +
+        '<span class="sr-only"> (새 창으로 열림)</span>';
+      els.chartCta.hidden = false;
+      if (els.chartCtaNote) els.chartCtaNote.hidden = false;
+    } else {
+      els.chartCta.removeAttribute("href");
+      els.chartCta.setAttribute("aria-disabled", "true");
+      els.chartCta.textContent = "연결 가능한 주소가 없어요";
+      els.chartCta.hidden = false;
+      if (els.chartCtaNote) els.chartCtaNote.hidden = true;
+    }
+  }
+
+  /* 기록이 1점뿐인 상품: 현재가 단일 포인트를 깔끔하게 보여 주는 그래프 */
+  function singlePointSvg(entry, currentPrice) {
+    var W = 640, H = 270, L = 74, R = 18, T = 16, B = 34;
+    var price = isNum(currentPrice) ? currentPrice : entry[1];
+    var cy = (T + (H - T - B) / 2).toFixed(1);
+    var cx = ((L + W - R) / 2).toFixed(1);
+    var day = formatFullDate(entry[0]);
+
+    return (
+      '<svg class="chart-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="현재 가격 단일 기록 그래프">' +
+        '<line class="grid" x1="' + L + '" y1="' + cy + '" x2="' + (W - R) + '" y2="' + cy + '"/>' +
+        '<text class="axis-label" x="' + (L - 8) + '" y="' + (Number(cy) + 4).toFixed(1) + '" text-anchor="end">' + esc(formatWon(Math.round(price))) + "</text>" +
+        '<line class="line-dashed" x1="' + L + '" y1="' + cy + '" x2="' + (W - R) + '" y2="' + cy + '"/>' +
+        '<circle class="dot dot--last" cx="' + cx + '" cy="' + cy + '" r="5.5"/>' +
+        '<text class="dot-label" x="' + cx + '" y="' + (Number(cy) - 16).toFixed(1) + '" text-anchor="middle">' + esc(formatWon(Math.round(price))) + "</text>" +
+        '<text class="axis-label" x="' + L + '" y="' + (H - 10) + '" text-anchor="start">' + esc(day) + "</text>" +
+        '<text class="axis-label" x="' + (W - R) + '" y="' + (H - 10) + '" text-anchor="end">오늘</text>' +
+      "</svg>"
+    );
   }
 
   function closeChart() {

@@ -193,7 +193,7 @@ def check_platform_file(pid: str, meta: dict | None, errors: list[str], warnings
                     errors.append(f"{label}: history 가격 오류 {value!r}")
 
     if single_history:
-        warnings.append(f"{pid}: 가격 기록이 1일차뿐인 상품 {single_history}개 (그래프 대신 '기록 쌓는 중' 표시)")
+        warnings.append(f"{pid}: 가격 기록이 1일차뿐인 상품 {single_history}개 (모달에서 현재가 단일 포인트 그래프로 표시)")
     if no_image:
         warnings.append(f"{pid}: 이미지가 없는 상품 {no_image}개 (플레이스홀더 표시)")
     if low_price:

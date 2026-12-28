@@ -20,6 +20,10 @@
     오늘 날짜의 price 를 자동으로 누적한다.
   - 값이 null/빈 문자열인 선택 필드는 출력하지 않는다(파일 용량 절감).
     단, 쿠팡 imageUrl 은 항상 null 로 남긴다(추후 images/ 매칭용 photoName 유지).
+  - 이미지 URL 은 실제 HTTP 200·축소를 확인한 CDN 규칙으로 가볍게 바꿔 저장한다.
+      · 올리브영: .../uploads/images/goods/10/... → .../uploads/images/goods/400/10/... (400×400)
+      · 네이버쇼핑: shop-phinf.pstatic.net 원본 → ?type=f300 (300×300)
+      · 토스쇼핑: image-optimize/width=720,quality=75/ → width=360,quality=70/
 
 사용법
   python3 scripts/import_ddukdduk.py
@@ -32,8 +36,10 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INPUT = ROOT.parent / "downloads" / "collector-sample" / "뚝뚝_앱리스트.json"
@@ -210,6 +216,67 @@ def int_or_none(value):
 
 
 # ---------------------------------------------------------------------------
+# 이미지 URL 최적화 (실제 HTTP 200 + 작은 Content-Length 확인된 규칙만)
+#   - 올리브영: /uploads/images/goods/{원본크기}/{a}/{b}/{c}/{파일}
+#     → /uploads/images/goods/400/{원본크기}/{a}/{b}/{c}/{파일}  (400×400, 200 확인)
+#   - 네이버:   shop-phinf.pstatic.net/...?type=f300  (300×300, 200 확인)
+#   - 토스:     resources-fe.toss.im/image-optimize/width=360,quality=70/...  (360×360, 200 확인)
+# ---------------------------------------------------------------------------
+
+OLIVE_IMAGE_PREFIX = "https://image.oliveyoung.co.kr/uploads/images/goods/"
+OLIVE_THUMB_SIZE = "400"
+NAVER_IMAGE_HOST = "shop-phinf.pstatic.net"
+NAVER_IMAGE_TYPE = "f300"
+TOSS_IMAGE_MARKER = "resources-fe.toss.im/image-optimize/"
+TOSS_IMAGE_PARAMS = "width=360,quality=70"
+TOSS_IMAGE_RE = re.compile(r"(image-optimize/)width=\d+(?:,quality=\d+)?/")
+
+
+def optimize_olive_image(url: str | None) -> str | None:
+    """올리브영 상품 이미지를 400px 썸네일 경로로 바꾼다.
+
+    이미 크기 경로(goods/400/..., goods/550/...)면 그대로 둔다.
+    규칙에 맞지 않는 주소도 원본 그대로 둔다.
+    """
+    if not isinstance(url, str):
+        return url
+    u = url.strip()
+    if not u.startswith(OLIVE_IMAGE_PREFIX):
+        return u
+    rest = u[len(OLIVE_IMAGE_PREFIX):]
+    head = rest.split("/", 1)[0]
+    if head.isdigit() and len(head) == 3:  # 이미 400·550 등 크기 경로
+        return u
+    return f"{OLIVE_IMAGE_PREFIX}{OLIVE_THUMB_SIZE}/{rest}"
+
+
+def optimize_naver_image(url: str | None) -> str | None:
+    """네이버쇼핑 이미지에 ?type=f300(300×300)을 붙인다(다른 쿼리는 유지)."""
+    if not isinstance(url, str):
+        return url
+    u = url.strip()
+    parts = urlsplit(u)
+    if parts.netloc.lower() != NAVER_IMAGE_HOST:
+        return u
+    query = parse_qsl(parts.query, keep_blank_values=True)
+    if any(k == "type" and v in ("f300", "f200") for k, v in query):
+        return u
+    query = [(k, v) for k, v in query if k != "type"]
+    query.append(("type", NAVER_IMAGE_TYPE))
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+
+
+def optimize_toss_image(url: str | None) -> str | None:
+    """토스쇼핑 image-optimize 폭·화질을 카드용(360px, q70)으로 낮춘다."""
+    if not isinstance(url, str):
+        return url
+    u = url.strip()
+    if TOSS_IMAGE_MARKER not in u:
+        return u
+    return TOSS_IMAGE_RE.sub(rf"\g<1>{TOSS_IMAGE_PARAMS}/", u, count=1)
+
+
+# ---------------------------------------------------------------------------
 # 플랫폼별 변환
 # ---------------------------------------------------------------------------
 
@@ -289,7 +356,7 @@ def convert_olive(items: list[dict], prev: dict[str, list[list]], today: str) ->
         if reviews is not None and reviews > 0:
             product["reviews"] = reviews
         set_if(product, "url", clean_str(src.get("link")))
-        set_if(product, "imageUrl", clean_str(src.get("photo")))
+        set_if(product, "imageUrl", optimize_olive_image(clean_str(src.get("photo"))))
 
         day = kst_date(src.get("priceAt")) or today
         product["history"] = merge_history(prev.get(pid), [(day, price)], today)
@@ -311,7 +378,7 @@ def convert_toss(items: list[dict], prev: dict[str, list[list]], today: str) -> 
         set_if(product, "rating", num_or_none(src.get("rating")))
         set_if(product, "reviews", int_or_none(src.get("reviews")))
         set_if(product, "url", clean_str(src.get("link")))
-        set_if(product, "imageUrl", clean_str(src.get("photo")))
+        set_if(product, "imageUrl", optimize_toss_image(clean_str(src.get("photo"))))
         set_if(product, "priceFrom", clean_str(src.get("priceFrom")))
 
         day = kst_date(src.get("priceAt")) or today
@@ -339,7 +406,7 @@ def convert_naver(items: list[dict], prev: dict[str, list[list]], today: str) ->
         set_if(product, "rating", num_or_none(src.get("rating")))
         set_if(product, "reviews", int_or_none(src.get("reviews")))
         set_if(product, "url", clean_str(src.get("link")))
-        set_if(product, "imageUrl", clean_str(src.get("photo")))
+        set_if(product, "imageUrl", optimize_naver_image(clean_str(src.get("photo"))))
 
         additions: list[tuple[str | None, int | None]] = []
         prev_price = int_or_none(src.get("prevPrice"))
