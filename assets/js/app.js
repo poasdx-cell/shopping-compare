@@ -99,6 +99,7 @@
     var byPlatform = data.disclosureByPlatform || {};
     var text = byPlatform[platform.id] || data.disclosure || "";
 
+    if (document.body) document.body.setAttribute("data-platform", platform.id);
     if (els.disclosureTop) els.disclosureTop.textContent = text;
     if (els.disclosureBottom) els.disclosureBottom.textContent = text;
     if (els.disclosureTab) els.disclosureTab.textContent = text;
@@ -117,7 +118,8 @@
           'id="tab-' + esc(p.id) + '" data-platform="' + esc(p.id) + '" ' +
           'aria-controls="platform-panel" aria-selected="' + (selected ? "true" : "false") + '" ' +
           'tabindex="' + (selected ? "0" : "-1") + '">' +
-          esc(p.name) +
+          '<span class="platform-tab__dot" aria-hidden="true"></span>' +
+          '<span class="platform-tab__label">' + esc(p.name) + "</span>" +
         "</button>"
       );
     }).join("");
