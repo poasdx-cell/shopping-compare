@@ -212,7 +212,7 @@ def check_public_screen(errors: list[str]):
 
     if INDEX_PATH.exists():
         html = INDEX_PATH.read_text(encoding="utf-8")
-        for anchor in ('id="disclosure-top"', 'id="disclosure-tab"', 'id="disclosure-bottom"'):
+        for anchor in ('id="disclosure-top"', 'id="disclosure-bottom"'):
             if anchor not in html:
                 errors.append(f"index.html 에 대가성 문구 자리({anchor})가 없습니다.")
         if DISCLOSURE_HINT not in html:

@@ -4,7 +4,7 @@
      현재 활성 탭의 data/{platform}.json 만 지연 로딩(lazy-load)한다.
    - 한 화면에는 선택한 플랫폼 하나의 상품·가격만 표시한다.
    - 검색 · 카테고리 필터 · 정렬 · 더보기(24개씩) · 3개월 가격 추이 그래프
-   - 대가성 문구는 선택한 플랫폼 문구만 단독 표시.
+   - 대가성 문구는 페이지 상단·하단 배너에 선택한 플랫폼 문구만 단독 표시.
    ========================================================= */
 (function () {
   "use strict";
@@ -51,15 +51,12 @@
     pagination: document.getElementById("pagination"),
     disclosureTop: document.getElementById("disclosure-top"),
     disclosureBottom: document.getElementById("disclosure-bottom"),
-    disclosureTab: document.getElementById("disclosure-tab"),
     modal: document.getElementById("chart-modal"),
     chartPlatform: document.getElementById("chart-platform"),
     chartTitle: document.getElementById("chart-title"),
     chartStats: document.getElementById("chart-stats"),
     chartBox: document.getElementById("chart-box"),
-    chartNote: document.getElementById("chart-note"),
     chartCta: document.getElementById("chart-cta"),
-    chartCtaNote: document.getElementById("chart-cta-note"),
     themeColor: document.querySelector('meta[name="theme-color"]')
   };
 
@@ -179,7 +176,6 @@
     if (document.body) document.body.setAttribute("data-platform", platform.id);
     if (els.disclosureTop) els.disclosureTop.textContent = text;
     if (els.disclosureBottom) els.disclosureBottom.textContent = text;
-    if (els.disclosureTab) els.disclosureTab.textContent = text;
     if (els.themeColor && platform.color) els.themeColor.setAttribute("content", platform.color);
   }
 
@@ -530,8 +526,6 @@
       els.chartStats.innerHTML =
         '<div class="stat stat--current"><span class="stat__label">현재가</span><strong>' + esc(formatWon(current)) + "</strong><small>" + esc(firstDate) + " 기준</small></div>";
       els.chartBox.innerHTML = singlePointSvg(hist[0], current);
-      els.chartNote.textContent =
-        "가격 기록 1일차 · " + firstDate + " 첫 기록 · 다음 수집부터 가격 흐름이 이어져요. 수집 시점 가격 기준이라 실제 결제 금액과 다를 수 있어요.";
     } else {
       var maxEntry = hist[0], minEntry = hist[0];
       for (var i = 1; i < hist.length; i++) {
@@ -547,10 +541,6 @@
         '<div class="stat stat--current"><span class="stat__label">현재가</span><strong>' + esc(formatWon(current)) + "</strong><small>" + esc(formatFullDate(lastEntry[0])) + " 기준</small></div>";
 
       els.chartBox.innerHTML = chartSvg(hist, current);
-
-      els.chartNote.textContent =
-        "총 " + hist.length + "일 기록 · " + formatFullDate(hist[0][0]) + " ~ " + formatFullDate(lastEntry[0]) +
-        " · 수집 시점 가격 기준이라 실제 결제 금액과 다를 수 있어요.";
     }
 
     updateChartCta(product, platform);
@@ -574,13 +564,11 @@
         esc(platform.name) + '에서 보기 <span aria-hidden="true">↗</span>' +
         '<span class="sr-only"> (새 창으로 열림)</span>';
       els.chartCta.hidden = false;
-      if (els.chartCtaNote) els.chartCtaNote.hidden = false;
     } else {
       els.chartCta.removeAttribute("href");
       els.chartCta.setAttribute("aria-disabled", "true");
       els.chartCta.textContent = "연결 가능한 주소가 없어요";
       els.chartCta.hidden = false;
-      if (els.chartCtaNote) els.chartCtaNote.hidden = true;
     }
   }
 
