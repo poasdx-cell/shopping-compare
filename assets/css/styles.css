@@ -152,7 +152,7 @@ button, input, select { font-family: inherit; }
 .updated:empty { display: none; }
 
 /* ---------- 히어로 ---------- */
-.hero { padding: 28px 0 16px; }
+.hero { padding: 28px 0 6px; }
 .hero h1 {
   margin: 0 0 8px;
   font-size: clamp(24px, 4.2vw, 36px);
@@ -160,18 +160,7 @@ button, input, select { font-family: inherit; }
   font-weight: 800;
 }
 .hero__hl { color: var(--accent-strong); transition: color .25s; }
-.hero__lead { margin: 0 0 14px; color: var(--ink-soft); max-width: 620px; font-size: 15px; }
-.hero__chips { list-style: none; display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 0; }
-.hero__chips li {
-  font-size: 12px; font-weight: 600; color: var(--ink-soft);
-  background: rgba(255, 255, 255, .92); border: 1px solid var(--line);
-  padding: 6px 12px; border-radius: 999px;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, .04);
-}
-.hero__chips li::before {
-  content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%;
-  background: var(--accent); margin-right: 6px; vertical-align: 2px;
-}
+.hero__lead { margin: 0; color: var(--ink-soft); max-width: 620px; font-size: 15px; }
 .br-mobile { display: none; }
 
 /* ---------- 툴바 (탭 · 검색 · 정렬 · 카테고리) ---------- */
@@ -608,16 +597,28 @@ button, input, select { font-family: inherit; }
   body { font-size: 15.5px; }
   .container { width: min(100% - 24px, 1120px); }
   .br-mobile { display: inline; }
-  .hero { padding: 20px 0 12px; }
+  .hero { padding: 20px 0 4px; }
   .hero__lead { font-size: 14px; }
   .site-header__inner { padding: 10px 0; }
   .brand__mark { width: 36px; height: 36px; border-radius: 11px; }
   .brand__text strong { font-size: 15.5px; }
   .updated { font-size: 11px; padding: 4px 8px; }
   .toolbar { margin: 0 -4px 14px; padding: 8px 4px 6px; }
-  .platform-tabs { gap: 6px; padding-bottom: 2px; }
-  .platform-tab { flex: 0 0 auto; font-size: 13px; padding: 8px 12px; gap: 5px; }
-  .platform-tab__count { font-size: 10.5px; padding: 1px 5px; }
+  /* 모바일: 4개 탭을 가로 스크롤 없이 2×2 균일 그리드로 한눈에 */
+  .platform-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    padding: 2px;
+    overflow: visible;
+  }
+  .platform-tab {
+    display: flex;
+    width: 100%; min-width: 0;
+    font-size: 13px; padding: 10px 8px; gap: 5px;
+  }
+  .platform-tab__dot { width: 7px; height: 7px; }
+  .platform-tab__count { font-size: 10.5px; padding: 1px 6px; }
   .search input { font-size: 14px; padding: 11px 14px 11px 40px; }
   .sort select { font-size: 12.5px; padding: 11px 30px 11px 10px; background-position: right 8px center; }
   .category-row { align-items: flex-start; gap: 8px; }
@@ -645,6 +646,9 @@ button, input, select { font-family: inherit; }
 }
 
 @media (max-width: 380px) {
+  .platform-tabs { gap: 6px; }
+  .platform-tab { font-size: 12.5px; padding: 10px 6px; gap: 4px; }
+  .platform-tab__count { font-size: 10px; padding: 1px 4px; }
   .product-grid { gap: 8px; }
   .card__now { font-size: 15px; }
 }

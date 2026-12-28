@@ -42,7 +42,6 @@
     search: document.getElementById("search-input"),
     sort: document.getElementById("sort-select"),
     count: document.getElementById("result-count"),
-    total: document.getElementById("total-count"),
     updated: document.getElementById("updated-at"),
     footerUpdated: document.getElementById("footer-updated"),
     tabs: document.getElementById("platform-tabs"),
@@ -162,10 +161,6 @@
   /* ---------- 머리말·대가성 문구 ---------- */
   function applyMeta() {
     var meta = state.meta || {};
-    if (els.total) {
-      var total = isNum(meta.total) ? meta.total.toLocaleString("ko-KR") : "";
-      els.total.textContent = total ? "총 " + total + "개 상품" : "상품 모음";
-    }
     var updatedText = meta.updatedAt ? "가격 갱신 " + formatFullDate(meta.updatedAt) : "";
     if (els.updated) els.updated.textContent = updatedText;
     if (els.footerUpdated) els.footerUpdated.textContent = updatedText;
@@ -805,7 +800,6 @@
         }
       })
       .catch(function (err) {
-        if (els.total) els.total.textContent = "상품 정보를 불러오지 못했어요";
         if (els.list) {
           els.list.innerHTML =
             '<p class="state state--error">사이트 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.<br>' +
