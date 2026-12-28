@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28",
+  "disclosure": "이 페이지는 올리브영 쇼핑 큐레이터·토스쇼핑 쉐어링크·네이버 쇼핑커넥트·쿠팡파트너스 활동의 일환으로, 구매 시 일정 수수료를 제공받습니다.",
+  "priceNotice": "가격·재고·쿠폰은 실시간으로 달라질 수 있습니다. 결제 직전에 최종 가격을 확인하세요. 표시된 가격은 각 플랫폼 확인일 기준입니다.",
+  "tieBreakRule": "가격이 같으면 수수료율이 높은 플랫폼 우선(올리브영 → 토스쇼핑 → 네이버쇼핑 → 쿠팡)",
+  "disclosureByPlatform": {
+    "oliveyoung": "이 포스팅은 올리브영 쇼핑 큐레이터 활동의 일환으로, 구매 시 일정 금액의 수수료를 제공받습니다.",
+    "tossshopping": "이 포스팅은 토스쇼핑 쉐어링크 활동의 일환으로, 구매 시 일정 수수료를 제공받습니다.",
+    "naver": "이 포스팅은 네이버 쇼핑커넥트 활동의 일환으로, 구매 시 일정 수수료를 제공받습니다.",
+    "coupang": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+  },
+  "platforms": [
+    {
+      "id": "oliveyoung",
+      "name": "올리브영",
+      "program": "쇼핑 큐레이터",
+      "feeRate": "직접 7% / 간접 3%",
+      "feeNote": "클릭 후 24시간 내 구매 인정 · 첫 정산 5,000원, 이후 10,000원",
+      "priority": 1
+    },
+    {
+      "id": "tossshopping",
+      "name": "토스쇼핑",
+      "program": "쉐어링크",
+      "feeRate": "최대 5%",
+      "feeNote": "클릭 후 24시간 내 다른 상품·복수 주문도 인정",
+      "priority": 2
+    },
+    {
+      "id": "naver",
+      "name": "네이버쇼핑",
+      "program": "쇼핑커넥트",
+      "feeRate": "판매자별 상이",
+      "feeNote": "스마트스토어 340만+ 상품 대상",
+      "priority": 3
+    },
+    {
+      "id": "coupang",
+      "name": "쿠팡",
+      "program": "쿠팡파트너스",
+      "feeRate": "기본 3%",
+      "feeNote": "최소 출금 10,000원",
+      "priority": 4
+    }
+  ],
+  "products": [
+    {
+      "id": "drg-red-blemish-70",
+      "name": "닥터지 레드 블레미쉬 클리어 수딩 크림 70ml (단지형)",
+      "brand": "닥터지 (Dr.G)",
+      "category": "뷰티/수분크림",
+      "capacity": "70ml (단지형)",
+      "checkedAt": "2026-12-28",
+      "memo": "오픈마켓 일반 최저가 18,630원 + 배송비 3,000원 = 21,630원 (에누리 2026-12-28 기준). 쿠팡 20,900원 무료배송이 배송비 포함 기준 730원 저렴.",
+      "post": "posts/2026-12-28-drg-red-blemish-70.md",
+      "offers": [
+        {
+          "platform": "oliveyoung",
+          "price": null,
+          "shipping": null,
+          "url": null,
+          "note": "기획세트·오늘드림 운영, 당일가 미확인",
+          "checkedAt": null,
+          "source": null
+        },
+        {
+          "platform": "tossshopping",
+          "price": null,
+          "shipping": null,
+          "url": null,
+          "note": "당일가·적립 미확인",
+          "checkedAt": null,
+          "source": null
+        },
+        {
+          "platform": "naver",
+          "price": null,
+          "shipping": null,
+          "url": null,
+          "note": "판매자별 최저가·포인트 미확인",
+          "checkedAt": null,
+          "source": null
+        },
+        {
+          "platform": "coupang",
+          "price": 20900,
+          "shipping": "무료배송",
+          "url": null,
+          "note": "무료배송 (2026-12-26 다나와 기준)",
+          "checkedAt": "2026-12-26",
+          "source": "다나와"
+        }
+      ]
+    }
+  ]
+}
