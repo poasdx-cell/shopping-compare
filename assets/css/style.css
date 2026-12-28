@@ -307,7 +307,7 @@ section + section { margin-top: 28px; }
 .product:hover { box-shadow: 0 16px 40px rgba(15, 76, 68, .12); }
 .product::before {
   content: ""; display: block; height: 4px;
-  background: linear-gradient(90deg, var(--accent), var(--mint-400));
+  background: linear-gradient(90deg, var(--accent), var(--accent-line));
 }
 .product__head {
   padding: 18px 20px 15px;
