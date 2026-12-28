@@ -1,7 +1,9 @@
-# 4사 최저가 비교 · shopping-compare
+# 플랫폼별 상품 가격 안내 · shopping-compare
 
-올리브영 · 토스쇼핑 · 네이버쇼핑 · 쿠팡 **4대 쇼핑 제휴 플랫폼의 최저가를 한 눈에 비교**하는 정적 웹페이지이자 수익화 작업실입니다.
+올리브영 · 토스쇼핑 · 네이버쇼핑 · 쿠팡 **4대 쇼핑 제휴 플랫폼의 상품 가격을 플랫폼별 탭으로 나누어 안내**하는 정적 웹페이지이자 수익화 작업실입니다.
 가격 데이터는 `data/products.json` 한 곳에서 관리하고, 페이지·점검 스크립트·비교 글이 모두 이 파일을 기준으로 움직입니다.
+
+> **공개 화면 원칙**: 한 화면에는 선택한 플랫폼 하나의 상품·가격만 표시합니다. 타 플랫폼과의 비교·순위·최저가 표현과 수수료율은 공개 화면에 노출하지 않으며(수수료율·우선순위는 `data/products.json`의 내부 관리용 값), 탭 상단·페이지 상단·하단 대가성 문구는 선택한 플랫폼의 전용 문구만 단독 표시합니다.
 
 - 라이브 페이지: <https://poasdx-cell.github.io/shopping-compare/>
 - 저장소: <https://github.com/poasdx-cell/shopping-compare>
@@ -27,10 +29,10 @@
 ```
 shopping-compare/
 ├─ README.md                         # 이 문서
-├─ index.html                        # 4사 최저가 비교 랜딩 (data/products.json을 fetch로 렌더링)
+├─ index.html                        # 플랫폼별 상품 가격 안내 랜딩 (data/products.json을 fetch로 렌더링)
 ├─ assets/
 │  ├─ css/style.css                  # 화이트/민트톤 모바일 친화 스타일
-│  └─ js/app.js                      # 비교표 렌더링·정렬·검색/카테고리 필터
+│  └─ js/app.js                      # 플랫폼 탭·상품 카드 렌더링·탭별 대가성 문구·검색/카테고리 필터
 ├─ data/
 │  ├─ products.json                  # 상품·플랫폼·수수료율·제휴 링크 (단일 데이터 원본)
 │  └─ schema.md                      # 필드 정의와 정렬·대가성 문구 규칙
@@ -101,11 +103,11 @@ gh api -X POST repos/poasdx-cell/shopping-compare/pages \
 4. `updatedAt`(파일 전체 갱신일)과 상품 `checkedAt`을 오늘 날짜로 바꿉니다.
 5. `python3 scripts/check_links.py`로 점검 → 커밋·푸시.
 
-### 비교·정렬 규칙 (화면과 동일)
+### 내부 데이터 정렬 규칙 (공개 화면에는 표시하지 않음)
 
-- `price`가 숫자인 플랫폼만 최저가 후보. 오름차순 정렬.
-- **가격이 같으면 고수수료 우선: 올리브영 → 토스쇼핑 → 네이버쇼핑 → 쿠팡** (`platforms[].priority` 1~4).
-- `price: null`인 플랫폼은 표 아래에 "확인 중"으로 표시하고 최저가 순위에서 제외.
+- 공개 화면은 플랫폼 탭(`올리브영` · `토스쇼핑` · `네이버쇼핑` · `쿠팡`, 기본 탭 `쿠팡`)으로 나뉘어 있으며, 선택한 플랫폼의 오퍼 하나만 카드에 표시합니다.
+- `price: null`인 오퍼는 카드에 "가격 확인 중"으로 표시합니다.
+- `platforms[].priority`(올리브영 1 → 토스쇼핑 2 → 네이버쇼핑 3 → 쿠팡 4)와 수수료율은 데이터 관리·글 작성용 내부 값이며 공개 페이지에는 렌더링하지 않습니다.
 
 ### 2026년 기준 수수료율
 
@@ -124,7 +126,7 @@ gh api -X POST repos/poasdx-cell/shopping-compare/pages \
 
 공정거래위원회 표시광고법(경제적 이해관계 표시)에 따라 **모든 페이지와 글에 제휴 대가성 문구를 명확히 표기**합니다.
 
-- 사이트: `index.html` 상단·하단 배너에 상시 노출(문구는 `data/products.json`의 `disclosure`와 동일하게 유지).
+- 사이트: 선택한 플랫폼의 `disclosureByPlatform` 문구를 `index.html` 상단·탭 상단·하단 배너에 상시 단독 노출(정적 HTML의 기본값은 기본 탭 쿠팡 문구).
 - 글: 링크를 거는 채널의 문구를 글 안에 표기합니다. `products.json`의 `disclosureByPlatform` 참고.
 
 | 플랫폼 | 필수 문구 |

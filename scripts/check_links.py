@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""4사 최저가 비교 — 데이터·대가성 문구 점검 스크립트.
+"""플랫폼별 상품 가격 안내 — 데이터·대가성 문구 점검 스크립트.
 
 점검 항목
   1) data/products.json 구조 (플랫폼·상품·오퍼 필드)
@@ -7,6 +7,7 @@
   3) 대가성 문구 누락 (disclosure, disclosureByPlatform, index.html, templates/)  → 오류
   4) 잘못된 값 (숫자가 아닌 가격, http(s)가 아닌 url, 알 수 없는 platform id, 포스트 파일 누락) → 오류
   5) 가격 없이 링크만 있는 오퍼, 중복 플랫폼  → 오류
+  6) 공개 화면(index.html)에 타 플랫폼 비교·순위·수수료율 문구가 남아 있는지 → 오류
 
 종료 코드: 오류가 하나라도 있으면 1, 경고만 있으면 0.
 
@@ -93,11 +94,22 @@ def check(data: dict) -> tuple[list[str], list[str], list[str]]:
     else:
         html = INDEX_PATH.read_text(encoding="utf-8")
         html_flat = re.sub(r"\s+", " ", html)
-        if disclosure and re.sub(r"\s+", " ", disclosure) not in html_flat:
+        static_texts = [disclosure] + list((disclosure_by_platform or {}).values())
+        if not any(t and re.sub(r"\s+", " ", t) in html_flat for t in static_texts):
             warnings.append(
-                "index.html 정적 문구가 data.disclosure와 글자까지 같지는 않습니다. "
-                "스크립트가 로드되면 data.disclosure로 덮어쓰지만, 대가성 문구가 상단·하단에 있는지 확인하세요."
+                "index.html 정적 문구가 data.disclosure / disclosureByPlatform과 글자까지 같지는 않습니다. "
+                "스크립트가 로드되면 탭별 문구로 덮어쓰지만, 상단·하단 배너 문구가 플랫폼 문구와 맞는지 확인하세요."
             )
+        else:
+            passed.append("index.html 정적 대가성 문구(data와 일치) 존재")
+        forbidden = ["최저가", "비교표", "수수료율", "추천 순위", "고수수료"]
+        found = [w for w in forbidden if w in html]
+        if found:
+            errors.append(
+                "index.html 공개 화면에 타 플랫폼 비교/수수료율 문구가 남아 있습니다: " + ", ".join(found)
+            )
+        else:
+            passed.append("index.html에 비교·순위·수수료율 문구 없음")
         top = html.count("disclosure--top")
         bottom = html.count("disclosure--bottom")
         if top < 1 or bottom < 1:
@@ -185,7 +197,7 @@ def check(data: dict) -> tuple[list[str], list[str], list[str]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="4사 최저가 비교 데이터·대가성 문구 점검")
+    parser = argparse.ArgumentParser(description="플랫폼별 상품 가격 안내 데이터·대가성 문구 점검")
     parser.add_argument("--json", action="store_true", help="JSON으로 결과 출력")
     parser.add_argument("--strict", action="store_true", help="경고도 오류로 처리")
     args = parser.parse_args()
@@ -204,7 +216,7 @@ def main() -> int:
             ensure_ascii=False, indent=2,
         ))
     else:
-        print("== 4사 최저가 비교 점검 ==")
+        print("== 플랫폼별 상품 가격 안내 점검 ==")
         for p in passed:
             print(f"[통과] {p}")
         if errors:

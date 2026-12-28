@@ -53,13 +53,12 @@
 | `checkedAt` | string \| null | 이 플랫폼 가격의 확인일. |
 | `source` | string \| null | 확인 출처(예: `다나와`, `에누리`, `공식 앱`). |
 
-## 비교·정렬 규칙 (화면과 일치)
+## 표시·정렬 규칙
 
-1. 가격이 확인된(`price`가 숫자인) 플랫폼만 최저가 후보가 된다.
-2. `price` 오름차순 정렬.
-3. 가격이 같으면 `platforms[].priority` 오름차순, 즉 **고수수료 우선: 올리브영 → 토스쇼핑 → 네이버쇼핑 → 쿠팡**.
-4. `price`가 `null`인 플랫폼은 표 맨 아래에 "확인 중"으로 표시.
-5. `url`이 `null`이면 링크 버튼 대신 비활성 버튼("제휴 링크 준비 중")을 표시하고, `url`이 있으면 `target="_blank" rel="sponsored nofollow noopener"`로 연다.
+1. 공개 화면은 플랫폼 탭(`올리브영` · `토스쇼핑` · `네이버쇼핑` · `쿠팡`, 기본 탭 `쿠팡`)으로 나뉘고, 선택한 플랫폼의 오퍼 하나만 카드에 표시한다. 타 플랫폼 비교·순위·수수료율은 공개 화면에 표시하지 않는다.
+2. `price`가 `null`인 오퍼는 카드에 "가격 확인 중"으로 표시한다.
+3. `url`이 `null`이면 링크 버튼 대신 비활성 버튼("제휴 링크 준비 중")을 표시하고, `url`이 있으면 `target="_blank" rel="sponsored nofollow noopener"`로 연다.
+4. `platforms[].priority`·`feeRate`·`feeNote`·`program`과 `tieBreakRule`·`products[].memo`는 데이터 관리·글 작성용 내부 값이며 공개 페이지에는 렌더링하지 않는다(정렬이 필요할 때만 `priority` 오름차순 사용).
 
 ## 대가성 문구 규칙
 

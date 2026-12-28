@@ -3,31 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="올리브영·토스쇼핑·네이버쇼핑·쿠팡 4대 쇼핑 제휴 플랫폼의 최저가를 한 눈에 비교하는 가격 비교 페이지.">
+  <meta name="description" content="올리브영·토스쇼핑·네이버쇼핑·쿠팡의 플랫폼별 상품 가격을 탭으로 나누어 안내하는 페이지입니다.">
   <meta name="theme-color" content="#16a085">
-  <title>4사 최저가 비교 · 올리브영 / 토스쇼핑 / 네이버쇼핑 / 쿠팡</title>
+  <title>플랫폼별 상품 가격 안내 · 올리브영 / 토스쇼핑 / 네이버쇼핑 / 쿠팡</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316a085'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E₩%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 바로가기</a>
 
-  <!-- 상단: 제휴 대가성 문구 (공정위 표시광고법 · 모든 페이지 필수 노출) -->
+  <!-- 상단: 선택한 플랫폼의 제휴 대가성 문구 (스크립트가 탭에 맞춰 바꿈 · 기본 탭 쿠팡) -->
   <div class="disclosure disclosure--top" role="note" aria-label="제휴 대가성 안내">
     <div class="container disclosure__inner">
       <span class="disclosure__badge">AD</span>
-      <p id="disclosure-top">
-        이 페이지는 올리브영 쇼핑 큐레이터·토스쇼핑 쉐어링크·네이버 쇼핑커넥트·쿠팡파트너스 활동의 일환으로, 구매 시 일정 수수료를 제공받습니다.
-      </p>
+      <p id="disclosure-top">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     </div>
   </div>
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="./" aria-label="4사 최저가 비교 홈">
+      <a class="brand" href="./" aria-label="플랫폼별 상품 가격 안내 홈">
         <span class="brand__mark" aria-hidden="true">₩</span>
         <span class="brand__text">
-          <strong>4사 최저가 비교</strong>
+          <strong>플랫폼별 상품 가격 안내</strong>
           <small>올리브영 · 토스쇼핑 · 네이버쇼핑 · 쿠팡</small>
         </span>
       </a>
@@ -37,11 +35,11 @@
 
   <main id="main" class="container">
     <section class="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title">같은 상품, 어디서 사는 게<br class="br-mobile"> 가장 쌀까?</h1>
-      <p class="hero__lead">올리브영 · 토스쇼핑 · 네이버쇼핑 · 쿠팡의 가격을 같은 기준으로 비교합니다. 가격이 같으면 수수료가 높은 플랫폼을 먼저 보여드려요.</p>
+      <h1 id="hero-title">플랫폼별로 추천 상품과<br class="br-mobile"> 가격만 모아봤어요</h1>
+      <p class="hero__lead">보고 싶은 플랫폼 탭을 고르면, 그 플랫폼의 상품과 가격만 따로 보여드려요.</p>
       <ul class="hero__chips" aria-label="핵심 안내">
         <li>실시간 가격 아님 · 확인일 표시</li>
-        <li>가격 동률 시 고수수료 우선</li>
+        <li>플랫폼별 탭으로 보기</li>
         <li>제휴 링크는 준비 중 표시</li>
       </ul>
     </section>
@@ -55,42 +53,46 @@
       <div class="category-chips" id="category-chips" role="group" aria-label="카테고리"></div>
     </section>
 
-    <section aria-labelledby="products-title">
-      <div class="section-head">
-        <h2 id="products-title">상품별 4사 비교</h2>
-        <span class="section-head__count" id="result-count" aria-live="polite"></span>
-      </div>
-      <div id="product-list" class="product-list">
-        <p class="state state--loading" id="loading-state">상품 정보를 불러오는 중…</p>
-      </div>
-    </section>
+    <section class="platform" aria-labelledby="platform-title">
+      <div class="platform-tabs" id="platform-tabs" role="tablist" aria-label="플랫폼 선택"></div>
 
-    <section class="fees" aria-labelledby="fees-title">
-      <div class="section-head">
-        <h2 id="fees-title">플랫폼별 제휴 수수료율</h2>
+      <div class="platform-panel" id="platform-panel" role="tabpanel" aria-labelledby="tab-coupang">
+        <div class="platform-panel__head">
+          <div class="section-head">
+            <h2 id="platform-title">쿠팡 상품</h2>
+            <span class="section-head__count" id="result-count" aria-live="polite"></span>
+          </div>
+          <!-- 각 탭 상단: 해당 플랫폼 전용 대가성 문구만 단독 표시 -->
+          <div class="disclosure disclosure--tab" role="note" aria-label="제휴 대가성 안내">
+            <span class="disclosure__badge">AD</span>
+            <p id="disclosure-tab">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          </div>
+        </div>
+
+        <div id="product-list" class="product-list">
+          <p class="state state--loading" id="loading-state">상품 정보를 불러오는 중…</p>
+        </div>
       </div>
-      <p class="fees__hint">가격이 같을 때 아래 순서(수수료율 높은 순)로 추천합니다. 수수료율·정산 기준은 2026년 시점 기준이며 바뀔 수 있습니다.</p>
-      <div class="fee-grid" id="fee-grid"></div>
     </section>
 
     <section class="guide" aria-labelledby="guide-title">
       <h2 id="guide-title">이렇게 읽으면 돼요</h2>
       <ol class="guide__list">
         <li><strong>가격</strong>은 배송비 제외 판매가예요. <em>무료배송</em> 여부는 배송 칸에서 확인하세요.</li>
-        <li><strong>확인 중</strong>으로 표시된 플랫폼은 아직 당일가를 확인하지 않은 상태예요. 확인되는 대로 갱신합니다.</li>
+        <li><strong>가격 확인 중</strong>은 아직 당일 가격을 확인하지 않은 상태예요. 확인되는 대로 갱신합니다.</li>
         <li><strong>제휴 링크 준비 중</strong> 버튼은 제휴 링크가 아직 발급되지 않아 누를 수 없는 상태예요.</li>
         <li>결제 직전에는 쿠폰·기획세트·적립까지 포함한 <strong>최종 결제 금액</strong>을 꼭 다시 확인하세요.</li>
       </ol>
     </section>
   </main>
 
-  <!-- 하단: 제휴 대가성 문구 (필수) -->
+  <!-- 하단: 선택한 플랫폼의 제휴 대가성 문구 (필수) -->
   <footer class="site-footer">
     <div class="container">
       <div class="disclosure disclosure--bottom" role="note" aria-label="제휴 대가성 안내">
         <span class="disclosure__badge">AD</span>
         <p id="disclosure-bottom">
-          이 페이지는 올리브영 쇼핑 큐레이터·토스쇼핑 쉐어링크·네이버 쇼핑커넥트·쿠팡파트너스 활동의 일환으로, 구매 시 일정 수수료를 제공받습니다.
+          이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
         </p>
       </div>
       <p class="site-footer__notice" id="price-notice">가격·재고·쿠폰은 실시간으로 달라질 수 있습니다. 결제 직전에 최종 가격을 확인하세요.</p>
@@ -99,7 +101,7 @@
   </footer>
 
   <noscript>
-    <div class="noscript">이 페이지는 JavaScript로 가격 비교표를 그립니다. 브라우저에서 JavaScript를 켜 주시거나 <code>data/products.json</code>을 직접 확인하세요.</div>
+    <div class="noscript">이 페이지는 JavaScript로 플랫폼별 상품 가격을 그립니다. 브라우저에서 JavaScript를 켜 주시거나 <code>data/products.json</code>을 직접 확인하세요.</div>
   </noscript>
 
   <script src="assets/js/app.js" defer></script>
